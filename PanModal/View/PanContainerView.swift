@@ -26,6 +26,22 @@ class PanContainerView: UIView {
         fatalError("init(coder:) has not been implemented")
     }
 
+    /// Lässt Touches außerhalb des präsentierten View-Bounds durch (Passthrough-Modus)
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        guard let presented = subviews.first else { return nil }
+        let converted = presented.convert(point, from: self)
+        if presented.bounds.contains(converted) {
+            return super.hitTest(point, with: event)
+        }
+        // Touch liegt außerhalb des Sheets – an darunterliegende Views weitergeben
+        return nil
+    }
+
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        guard let presented = subviews.first else { return false }
+        let converted = presented.convert(point, from: self)
+        return presented.bounds.contains(converted)
+    }
 }
 
 extension UIView {

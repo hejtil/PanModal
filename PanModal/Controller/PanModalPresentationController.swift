@@ -173,23 +173,10 @@ open class PanModalPresentationController: UIPresentationController {
     }
 
     override public func presentationTransitionWillBegin() {
-
-        guard let containerView = containerView
-            else { return }
-
-        layoutBackgroundView(in: containerView)
-        layoutPresentedView(in: containerView)
-        configureScrollViewInsets()
-
-        guard let coordinator = presentedViewController.transitionCoordinator else {
-            backgroundView.dimState = .max
-            return
+        super.presentationTransitionWillBegin()
+        if let presentable = presentable, !presentable.isBackgroundViewUserInteractionEnabled {
+            presentingViewController.view.isUserInteractionEnabled = true
         }
-
-        coordinator.animate(alongsideTransition: { [weak self] _ in
-            self?.backgroundView.dimState = .max
-            self?.presentedViewController.setNeedsStatusBarAppearanceUpdate()
-        })
     }
 
     override public func presentationTransitionDidEnd(_ completed: Bool) {
@@ -345,7 +332,13 @@ private extension PanModalPresentationController {
          in the presentation animator instead of here
          */
         containerView.addSubview(presentedView)
-        containerView.addGestureRecognizer(panGestureRecognizer)
+
+        if let presentable = presentable, presentable.isBackgroundViewUserInteractionEnabled == false {
+            containerView.isUserInteractionEnabled = false
+        }
+
+        // Pan-Geste nur auf das Sheet selbst registrieren, nicht auf den gesamten Container
+        panContainerView.addGestureRecognizer(panGestureRecognizer)
 
         if presentable.showDragIndicator {
             addDragIndicatorView(to: presentedView)
@@ -402,6 +395,10 @@ private extension PanModalPresentationController {
         backgroundView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor).isActive = true
         backgroundView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor).isActive = true
         backgroundView.bottomAnchor.constraint(equalTo: containerView.bottomAnchor).isActive = true
+        // Passthrough Support
+        if let presentable = presentedViewController as? PanModalPresentable {
+            backgroundView.isUserInteractionEnabled = presentable.isBackgroundViewUserInteractionEnabled
+        }
     }
 
     /**

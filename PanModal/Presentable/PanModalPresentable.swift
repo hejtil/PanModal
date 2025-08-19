@@ -152,6 +152,13 @@ public protocol PanModalPresentable: AnyObject {
     var isUserInteractionEnabled: Bool { get }
 
     /**
+     Flag, ob die Hintergrund-View (`backgroundView`) Touch-Events blockieren soll.
+     Standard: true (Slack-Verhalten). Setze auf false, um Touches an darunterliegende
+     ViewController durchzureichen (Passthrough).
+    */
+    var isBackgroundViewUserInteractionEnabled: Bool { get }
+
+    /**
      A flag to determine if haptic feedback should be enabled during presentation.
 
      Default value is true.

@@ -85,6 +85,10 @@ public extension PanModalPresentable where Self: UIViewController {
         return true
     }
 
+    var isBackgroundViewUserInteractionEnabled: Bool {
+        return true // Standard Slack-Verhalten
+    }
+
     var isHapticFeedbackEnabled: Bool {
         return true
     }
